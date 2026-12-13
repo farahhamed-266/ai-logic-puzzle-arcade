@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Logic Puzzle Arcade</title>
+<meta name="claude:search" content="Playable puzzle site for an AI course project (EED470 and CSA 311). Four games with 20 levels each: Sudoku, Minesweeper, Knights and Knaves, and Kakuro. Puzzles are generated fresh every time and get harder. Wrong answers turn red with hints, and an AI hint button uses the project's solvers. Similar to a puzzle arcade or a course portfolio.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#66665f;--bd:#d9d7cf;--red:#c8281d;--redbg:#fde3e0;--grn:#177a45;--grnbg:#dff3e7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#15161a;--card:#1f2125;--tx:#ececE6;--mut:#a3a39d;--bd:#34373c;--red:#ff8a80;--redbg:#4a1e1b;--grn:#6fd69b;--grnbg:#1c3a29}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#15161a;--card:#1f2125;--tx:#ececE6;--mut:#a3a39d;--bd:#34373c;--red:#ff8a80;--redbg:#4a1e1b;--grn:#6fd69b;--grnbg:#1c3a29}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:820px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:1.9rem;line-height:1.2;margin:.25em 0}h2{margin:1.8em 0 .5em;font-size:1.3rem}h3{margin:0 0 8px}
+.sub{color:var(--mut);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:10px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{border-radius:99px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:7px 13px}
+button.go,.tabs button.on{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
+.pane{display:none;border-top:5px solid var(--g);--gb:color-mix(in srgb,var(--g) 15%,var(--card))}.pane.on{display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.hint{border-left:5px solid var(--bd);background:var(--gb);padding:9px 12px;border-radius:6px;font-size:.95rem;min-height:3em}
+.hint.bad{border-color:var(--red);background:var(--redbg)}.hint.ok{border-color:var(--grn);background:var(--grnbg)}
+.sg{display:grid;grid-template-columns:repeat(9,1fr);max-width:400px;border:2px solid var(--tx)}
+.sg input{width:100%;aspect-ratio:1;min-width:0;text-align:center;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:600 1.05rem system-ui;padding:0;border-radius:0}
+.sg input:nth-child(3n){border-right:2px solid var(--tx)}.sg input:nth-child(n+19):nth-child(-n+27),.sg input:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--tx)}
+.giv{background:var(--gb)!important;font-weight:800!important}
+.c-ok{color:var(--g)!important}.c-ai{color:var(--mut)!important;font-style:italic}
+.c-x{background:var(--redbg)!important;color:var(--red)!important;box-shadow:inset 0 0 0 2px var(--red)}
+.c-hl{background:#ffe08a!important;color:#222!important;box-shadow:inset 0 0 0 2px #e0a800}
+.ms{display:grid;gap:4px;margin:8px 0;width:100%}
+.ms button{aspect-ratio:1;height:auto;padding:0;font:700 clamp(.9rem,3.6vw,1.2rem) system-ui;background:var(--g);border-color:var(--g);color:#fff}
+.ms button.rv{background:var(--card);color:var(--g);border-color:var(--bd)}.ms button.mn{background:var(--tx);color:var(--bg)}
+.ms button.fl{background:var(--gb);color:var(--g);border-color:var(--g)}
+.ms button.c-x{background:var(--redbg);color:var(--red);border-color:var(--red)}.ms button.c-hl{border-color:#e0a800;box-shadow:0 0 0 3px #ffe08a}
+.seg button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.kk{display:grid;gap:6px;align-items:center;justify-items:center;margin:8px 0;justify-content:start}
+.kk input{width:56px;height:56px;text-align:center;font:700 1.4rem system-ui;border:2px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);padding:0}
+.kk b{color:var(--g)}
+.kn .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.kn .who span{width:1.6em;font-weight:700}
+.kn .who button.on{background:var(--g);color:#fff;border-color:var(--g)}.kn .who.x button.on{background:var(--red);border-color:var(--red)}
+.kn .st{background:var(--gb);padding:10px 12px;border-radius:8px;line-height:1.8}
+select{font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px;max-width:100%}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{border-bottom:1px solid var(--bd);padding:6px 10px;text-align:left;white-space:nowrap}th{color:var(--mut)}
+footer{margin-top:36px;color:var(--mut);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<div class="sub">EED470 &amp; CSA 311 · Artificial Intelligence · Knowledge and Logic</div>
+<h1>AI Logic Puzzle Arcade</h1>
+<p class="sub">Four games, <b>20 levels each</b>, a fresh puzzle every time. Solve one to unlock a harder one, or jump to any level. Wrong answers turn <b style="color:var(--red)">red</b> and I explain what broke. The 💡 button runs the same reasoning as the notebook solvers: propagation, MRV, subset inference and model checking.</p>
+
+<div class="tabs" id="tabs"></div>
+
+<section class="pane card on" id="p0" style="--g:#e0407f">
+<h3>Sudoku</h3>
+<div class="row"><select id="lss"></select><span class="sub" id="sst"></span></div>
+<div class="sg" id="sg"></div>
+<div class="row"><button class="go" onclick="sHint()">💡 Hint (MRV)</button><button onclick="sSolve()">🤖 AI solve</button><button onclick="sNew()">🎲 New puzzle</button><button onclick="sNew('nb')">📓 Notebook puzzle</button><button class="go" id="nxs" style="display:none" onclick="nextLv('s',sNew)"></button></div>
+<div class="hint" id="h0"></div>
+<div class="row"><button onclick="sCompare()">Compare the 3 notebook algorithms on this puzzle</button></div>
+<div class="tw" id="sc"></div>
+</section>
+
+<section class="pane card" id="p1" style="--g:#d9731f">
+<h3>Minesweeper</h3>
+<div class="row"><select id="lsm"></select><span class="sub" id="mst"></span></div>
+<div class="row seg"><button class="on" id="mr" onclick="mMode('reveal')">Reveal</button><button id="mf" onclick="mMode('flag')">🚩 Flag mine</button></div>
+<div class="ms" id="mb"></div>
+<div class="row"><button class="go" onclick="mHint()">💡 Hint (AI inference)</button><button onclick="mNew()">🎲 New board</button><button onclick="mNew('nb')">📓 Notebook board</button><button class="go" id="nxm" style="display:none" onclick="nextLv('m',mNew)"></button></div>
+<div class="hint" id="h1"></div>
+</section>
+
+<section class="pane card kn" id="p2" style="--g:#7a4bb8">
+<h3>Knights &amp; Knaves</h3>
+<div class="row"><select id="lsk"></select><span class="sub" id="kst"></span></div>
+<div class="st" id="kt"></div>
+<div id="kw"></div>
+<div class="row"><button class="go" onclick="kCheck()">Check my answer</button><button onclick="kHint()">💡 Hint (model checking)</button><button onclick="kNew()">🎲 New puzzle</button><button class="go" id="nxk" style="display:none" onclick="nextLv('k',kNew)"></button></div>
+<div class="hint" id="h2"></div>
+</section>
+
+<section class="pane card" id="p3" style="--g:#12968a">
+<h3>Kakuro</h3>
+<div class="row"><select id="lsr"></select><span class="sub" id="rst"></span></div>
+<div class="kk" id="kk"></div>
+<div class="row"><button class="go" onclick="kkHint()">💡 Hint (MRV)</button><button onclick="kkNew()">🎲 New puzzle</button><button class="go" id="nxr" style="display:none" onclick="nextLv('r',kkNew)"></button></div>
+<div class="hint" id="h3"></div>
+</section>
+
+<h2>Project results</h2>
+<p class="sub">From the final report (single execution snapshot).</p>
+<div class="card tw"><table>
+<tr><th>Puzzle</th><th>Technique</th><th>Solved</th><th>Time (s)</th><th>Unresolved</th></tr>
+<tr><td>Sudoku</td><td>Backtracking + propagation + MRV</td><td>Yes</td><td>0.006880</td><td>0</td></tr>
+<tr><td>Minesweeper</td><td>Subset inference</td><td>Partial</td><td>0.000299</td><td>12</td></tr>
+<tr><td>Knights &amp; Knaves</td><td>Model checking + resolution</td><td>Yes</td><td>0.000251</td><td>—</td></tr>
+<tr><td>Kakuro</td><td>MRV backtracking</td><td>Yes</td><td>0.000497</td><td>0</td></tr>
+</table></div>
+<p class="sub">Kakuro: MRV cut search nodes from 10 to 4 and backtracks from 6 to 0. Minesweeper stays honest about uncertainty instead of guessing.</p>
+<footer>EED470 &amp; CSA 311 course project · Instructor: Dr. Nermin Salem. The games re-implement the notebook algorithms in JavaScript and add level generators.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const say=(id,m,t)=>{const h=$(id);h.className="hint "+(t||"");h.innerHTML=m};
+const shuf=a=>a.slice().sort(()=>Math.random()-.5),now=()=>performance.now();
+const COL=["#e0407f","#d9731f","#7a4bb8","#12968a"];
+["Sudoku","Minesweeper","Knights & Knaves","Kakuro"].forEach((n,i)=>{const b=document.createElement("button");b.textContent=n;b.style.setProperty("--g",COL[i]);if(!i)b.className="on";b.onclick=()=>{document.querySelectorAll("#tabs button").forEach((x,j)=>x.classList.toggle("on",j==i));[0,1,2,3].forEach(j=>$("p"+j).classList.toggle("on",j==i))};$("tabs").appendChild(b)});
+
+/* ---------- levels (shared) ---------- */
+const MAXL=20,LV={s:1,m:1,k:1,r:1};
+try{const o=JSON.parse(localStorage.getItem("lv")||"{}");for(const g in LV)if(o[g]>=1&&o[g]<=MAXL)LV[g]=o[g]}catch(e){}
+const saveLV=()=>{try{localStorage.setItem("lv",JSON.stringify(LV))}catch(e){}};
+const tier=l=>["Easy","Medium","Hard","Expert","Master"][Math.min(4,(l-1)/4|0)];
+const lname=l=>`Level ${l}/${MAXL} · ${tier(l)}`;
+function mkSel(g,fn){const s=$("ls"+g);for(let l=1;l<=MAXL;l++)s.add(new Option(`Level ${l} · ${tier(l)}`,l));s.onchange=()=>{LV[g]=+s.value;saveLV();fn()}}
+const sync=g=>{$("ls"+g).value=LV[g];$("nx"+g).style.display="none"};
+function showNext(g){const b=$("nx"+g);b.style.display="";b.textContent=LV[g]>=MAXL?"🔁 Start over (level 1)":"⬆️ Next level"}
+const nextMsg=g=>LV[g]>=MAXL?"🏆 <b>All 20 levels cleared!</b> Press Start over to play again.":`Press <b>Next level</b> for level ${LV[g]+1}.`;
+function nextLv(g,fn){LV[g]=LV[g]>=MAXL?1:LV[g]+1;saveLV();fn()}
+
+/* ---------- SUDOKU (sudoku_ai.ipynb) ---------- */
+const NB=("530070000600195000098000060800060003400803001700020006060000280000419005000080079").split("").map(Number);let SP=NB.slice();
+function cand(g,i){const r=i/9|0,c=i%9,u=new Set;for(let k=0;k<9;k++){u.add(g[r*9+k]);u.add(g[k*9+c])}const br=r-r%3,bc=c-c%3;for(let a=0;a<3;a++)for(let b=0;b<3;b++)u.add(g[(br+a)*9+bc+b]);const o=[];for(let d=1;d<10;d++)if(!u.has(d))o.push(d);return o}
+function prop(g){let ch=true;while(ch){ch=false;for(let i=0;i<81;i++)if(!g[i]){const c=cand(g,i);if(!c.length)return false;if(c.length==1){g[i]=c[0];ch=true}}}return true}
+function slv(g,mode,st){ // 0 basic backtracking, 1 +propagation, 2 +MRV
+ if(mode&&!prop(g))return false;
+ let idx=-1,cs=null;
+ for(let i=0;i<81;i++)if(!g[i]){if(mode<2){idx=i;cs=cand(g,i);break}const c=cand(g,i);if(!cs||c.length<cs.length){idx=i;cs=c;if(c.length==1)break}}
+ if(idx<0)return true;
+ for(const d of cs){st.n++;
+  if(mode==0){g[idx]=d;if(slv(g,0,st))return true;g[idx]=0;st.b++}
+  else{const h=g.slice();h[idx]=d;if(slv(h,mode,st)){for(let k=0;k<81;k++)g[k]=h[k];return true}st.b++}}
+ return false}
+let SOL=SP.slice();slv(SOL,2,{n:0,b:0});
+const CLUES=[42,40,38,36,34,33,32,31,30,29,28,27,27,26,26,25,25,24,24,23];let slabel="";
+function cnt(g,lim){let idx=-1,cs=null;for(let i=0;i<81;i++)if(!g[i]){const c=cand(g,i);if(!cs||c.length<cs.length){idx=i;cs=c;if(c.length<2)break}}
+ if(idx<0)return 1;let n=0;for(const d of cs){g[idx]=d;n+=cnt(g,lim-n);g[idx]=0;if(n>=lim)break}return n}
+function fullGrid(){const g=Array(81).fill(0);(function f(){let idx=-1,cs=null;for(let i=0;i<81;i++)if(!g[i]){const c=cand(g,i);if(!cs||c.length<cs.length){idx=i;cs=c}}
+ if(idx<0)return true;for(const d of shuf(cs)){g[idx]=d;if(f())return true}g[idx]=0;return false})();return g}
+function makePuzzle(target){const sol=fullGrid(),p=sol.slice(),t0=now();let clues=81;
+ for(const i of shuf([...Array(81).keys()])){if(clues<=target||now()-t0>900)break;const v=p[i];p[i]=0;if(cnt(p,2)!=1)p[i]=v;else clues--}
+ return{p,sol}}
+let cur,IN=[],mist=0;
+function sStat(){$("sst").textContent=slabel+" · "+SP.filter(Boolean).length+" clues · Mistakes: "+mist+" · Empty: "+cur.filter(v=>!v).length}
+function sNew(kind){if(kind=="nb"){SP=NB.slice();SOL=SP.slice();slv(SOL,2,{n:0,b:0});slabel="Notebook puzzle"}
+ else{const r=makePuzzle(CLUES[LV.s-1]);SP=r.p;SOL=r.sol;slabel=lname(LV.s)}
+ sync("s");sInit()}
+function sInit(){$("sg").innerHTML="";cur=SP.slice();mist=0;
+ for(let i=0;i<81;i++){const e=document.createElement("input");e.maxLength=1;e.inputMode="numeric";
+  if(SP[i]){e.value=SP[i];e.readOnly=true;e.className="giv"}else e.oninput=()=>sIn(i);IN[i]=e;$("sg").appendChild(e)}
+ sStat();say("h0","Type a digit in any empty cell. A wrong one turns red and I tell you why.")}
+function sWhy(i,v){const r=i/9|0,c=i%9,P=`R${r+1}C${c+1}`;
+ for(let k=0;k<9;k++){if(k!=c&&cur[r*9+k]==v)return `❌ ${P}: <b>${v}</b> already appears in row ${r+1} (column ${k+1}).`;if(k!=r&&cur[k*9+c]==v)return `❌ ${P}: <b>${v}</b> already appears in column ${c+1} (row ${k+1}).`}
+ const br=r-r%3,bc=c-c%3;for(let a=0;a<3;a++)for(let b=0;b<3;b++)if(cur[(br+a)*9+bc+b]==v)return `❌ ${P}: <b>${v}</b> already appears in this 3×3 box.`;
+ return `❌ ${P}: <b>${v}</b> doesn’t clash with a visible digit, but it’s still wrong: the other cells force a different digit. Candidates here: <b>${cand(cur,i).join(", ")}</b>. Try the 💡 hint.`}
+function clearHl(){IN.forEach(e=>e.classList.remove("c-hl"))}
+function sIn(i){const e=IN[i];e.value=e.value.replace(/[^1-9]/g,"");clearHl();const v=+e.value;
+ if(!v){cur[i]=0;e.className="";sStat();return}
+ cur[i]=0;
+ if(v===SOL[i]){cur[i]=v;e.className="c-ok";sStat();
+  if(cur.every(Boolean)){if(slabel!="Notebook puzzle")showNext("s");say("h0",`🎉 Solved with ${mist} mistake(s)! `+(slabel=="Notebook puzzle"?"":nextMsg("s")),"ok")}else say("h0","✅ Correct.","ok")}
+ else{e.className="c-x";mist++;sStat();say("h0",sWhy(i,v),"bad")}}
+function sHint(){clearHl();let idx=-1,cs=null;for(let i=0;i<81;i++)if(!cur[i]){const c=cand(cur,i);if(!cs||c.length<cs.length){idx=i;cs=c;if(c.length==1)break}}
+ if(idx<0)return say("h0","Nothing left to fill.","ok");
+ IN[idx].classList.add("c-hl");
+ say("h0",`💡 MRV: R${(idx/9|0)+1}C${idx%9+1} has the fewest options (<b>${cs.length}</b>): ${cs.join(", ")}.`+(cs.length==1?" Only one digit survives the row, column and box, so it must go here.":" Start with this cell: fewer options means fewer wrong turns."))}
+function sSolve(){for(let i=0;i<81;i++)if(!SP[i]){IN[i].value=SOL[i];IN[i].className="c-ai";cur[i]=SOL[i]}
+ sStat();say("h0","🤖 Solved by the AI (propagation + MRV). Solve it yourself to unlock the next level.","ok")}
+function sCompare(){const rows=[["Basic backtracking",0],["Constraint propagation",1],["Propagation + MRV",2]].map(([n,m])=>{const st={n:0,b:0},g=SP.slice(),t=now(),ok=slv(g,m,st);return `<tr><td>${n}</td><td>${ok?"Yes":"No"}</td><td>${st.n}</td><td>${st.b}</td><td>${(now()-t).toFixed(2)} ms</td></tr>`}).join("");
+ $("sc").innerHTML=`<table><tr><th>Algorithm</th><th>Solved</th><th>Nodes</th><th>Backtracks</th><th>Time</th></tr>${rows}</table>`}
+
+/* ---------- MINESWEEPER (Minesweeper_AI_Solver.ipynb) ---------- */
+let MR=5,MC=5,MINES=new Set,vis,flags,over,mmode="reveal",mm=0,mlabel="";
+const key=(r,c)=>r+","+c,pk=k=>k.split(",").map(Number);
+const nbk=(r,c)=>{const o=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const x=r+a,y=c+b;if((a||b)&&x>=0&&y>=0&&x<MR&&y<MC)o.push(key(x,y))}return o};
+const clue=(r,c)=>nbk(r,c).filter(k=>MINES.has(k)).length;
+const blank=()=>Array.from({length:MR},()=>Array(MC).fill(null));
+function infer(){const mines=new Map,safe=new Map;let ch=true;
+ while(ch){ch=false;const cons=[];
+  for(let r=0;r<MR;r++)for(let c=0;c<MC;c++)if(vis[r][c]!==null){const nb=nbk(r,c),un=nb.filter(k=>{const[x,y]=pk(k);return vis[x][y]===null&&!mines.has(k)&&!safe.has(k)}),n=vis[r][c]-nb.filter(k=>mines.has(k)).length;
+   if(un.length)cons.push({s:new Set(un),n,src:`the ${vis[r][c]} at R${r+1}C${c+1}`})}
+  const add=(S,m,why)=>S.forEach(k=>{const M=m?mines:safe;if(!M.has(k)){M.set(k,why);ch=true}});
+  for(const q of cons){if(q.n==0)add(q.s,false,`${q.src} already has all its mines accounted for, so its other neighbours are safe`);else if(q.n==q.s.size)add(q.s,true,`${q.src} needs ${q.n} more mine(s) and has exactly ${q.s.size} hidden neighbour(s)`)}
+  for(const A of cons)for(const B of cons)if(A!==B&&A.s.size<B.s.size&&[...A.s].every(x=>B.s.has(x))){const D=new Set([...B.s].filter(x=>!A.s.has(x))),nm=B.n-A.n;if(nm<0||nm>D.size)continue;
+   if(nm==0)add(D,false,`subset reasoning: ${B.src} covers every cell of ${A.src} plus these, but needs no extra mines`);else if(nm==D.size)add(D,true,`subset reasoning: ${B.src} minus ${A.src} leaves these cells all mines`)}}
+ return{mines,safe}}
+function opening(){vis=blank();const zs=[];for(let r=0;r<MR;r++)for(let c=0;c<MC;c++)if(!MINES.has(key(r,c))&&clue(r,c)==0)zs.push([r,c]);
+ if(zs.length){const q=[zs[Math.random()*zs.length|0]];while(q.length){const[r,c]=q.pop();if(vis[r][c]!==null)continue;vis[r][c]=clue(r,c);if(!vis[r][c])nbk(r,c).forEach(k=>{const[x,y]=pk(k);if(vis[x][y]===null&&!MINES.has(k))q.push([x,y])})}}
+ else{let k=0;for(const i of shuf([...Array(MR*MC).keys()])){const r=i/MC|0,c=i%MC;if(!MINES.has(key(r,c))){vis[r][c]=clue(r,c);if(++k>=3)break}}}}
+function reach(){const save=vis.map(r=>r.slice());for(;;){const hs=[...infer().safe.keys()];if(!hs.length)break;hs.forEach(k=>{const[r,c]=pk(k);vis[r][c]=clue(r,c)})}
+ const n=vis.flat().filter(v=>v!==null).length;vis=save;return n}
+function mGen(L){MR=MC=5+Math.min(4,(L-1)/4|0);const cells=MR*MC,n=Math.round(cells*(0.14+0.06*(L-1)/19)),t0=now();let best=null;
+ for(let t=0;t<500;t++){MINES=new Set(shuf([...Array(cells).keys()]).slice(0,n).map(i=>key(i/MC|0,i%MC)));opening();const g=reach();
+  if(g==cells-n)return true;if(!best||g>best.g)best={g,M:MINES,v:vis};if(now()-t0>600)break}
+ MINES=best.M;vis=best.v;return false}
+function mMode(m){mmode=m;$("mr").classList.toggle("on",m=="reveal");$("mf").classList.toggle("on",m=="flag")}
+function mNew(kind){let solv=true;
+ if(kind=="nb"){MR=MC=5;MINES=new Set(["0,1","1,3","3,0","4,4"]);vis=blank();[[0,0],[0,2],[1,0],[2,2],[3,3],[4,1]].forEach(([r,c])=>vis[r][c]=clue(r,c));mlabel="Notebook board · 5×5, 4 mines"}
+ else{solv=mGen(LV.m);mlabel=`${lname(LV.m)} · ${MR}×${MC}, ${MINES.size} mines`}
+ sync("m");flags=new Set;over=false;mm=0;mDraw();
+ say("h1","Numbers tell how many of the 8 neighbours are mines. Reveal safe cells, flag mines. A wrong move turns red."+(solv?"":" <i>This board may need one guess.</i>"))}
+function mDraw(x={}){$("mb").innerHTML="";$("mb").style.gridTemplateColumns=`repeat(${MC},1fr)`;$("mb").style.maxWidth=MC*58+"px";$("mst").textContent=mlabel+" · Mistakes: "+mm+" · Flags: "+flags.size+"/"+MINES.size;
+ for(let r=0;r<MR;r++)for(let c=0;c<MC;c++){const k=key(r,c),b=document.createElement("button");
+  if(vis[r][c]!==null){b.className="rv";b.textContent=vis[r][c]||""}
+  else if(x.show&&MINES.has(k)){b.className="mn";b.textContent="💣"}
+  else if(flags.has(k)){b.className="fl";b.textContent="🚩"}
+  if(x.bad&&x.bad.has(k))b.classList.add("c-x");if(x.hl===k)b.classList.add("c-hl");
+  b.onclick=()=>mClick(r,c);$("mb").appendChild(b)}}
+function mClick(r,c){if(over||vis[r][c]!==null)return;const k=key(r,c);
+ if(mmode=="flag"){if(flags.has(k)){flags.delete(k);mDraw();return}
+  flags.add(k);
+  if(!MINES.has(k)){mm++;const w=infer().safe.get(k);mDraw({bad:new Set([k])});say("h1",`❌ R${r+1}C${c+1} is <b>not</b> a mine. `+(w?`The AI can prove it: ${w}.`:"No clue proves a mine here. Only flag a cell when a number forces it."),"bad")}
+  else{mDraw();say("h1","🚩 Good flag: that cell really is a mine.","ok")}
+  return}
+ flags.delete(k);
+ if(MINES.has(k)){over=true;mm++;const n=infer().safe.size;mDraw({bad:new Set([k]),show:true});
+  say("h1",`💥 Mine at R${r+1}C${c+1}. Game over. `+(n?`The AI had <b>${n}</b> guaranteed-safe cell(s) available; use 💡 before guessing. `:"No guaranteed-safe cell existed, so this was a forced guess. ")+"Press New board to retry.","bad")}
+ else{vis[r][c]=clue(r,c);mDraw();
+  if(vis.flat().filter(v=>v!==null).length==MR*MC-MINES.size){showNext("m");say("h1",`🎉 Cleared every safe cell with ${mm} mistake(s)! `+(mlabel.startsWith("Notebook")?"":nextMsg("m")),"ok")}else say("h1",`✅ Safe. The clue is ${vis[r][c]}.`,"ok")}}
+function mHint(){if(over)return say("h1","Game over. Press New board.","bad");const I=infer(),hs=[...I.safe.keys()].sort();
+ if(hs.length){const k=hs[0],[r,c]=pk(k);mDraw({hl:k});return say("h1",`💡 R${r+1}C${c+1} is <b>safe</b>: ${I.safe.get(k)}.`)}
+ const fm=[...I.mines.keys()].filter(k=>!flags.has(k));
+ if(fm.length){const k=fm[0],[r,c]=pk(k);mDraw({hl:k});return say("h1",`💡 R${r+1}C${c+1} is a <b>mine</b>: ${I.mines.get(k)}. Flag it.`)}
+ say("h1","💡 The AI finds no guaranteed move. Logic alone can’t finish this board, so any reveal is a guess (the unresolved-cells limit from the report).")}
+
+/* ---------- KNIGHTS & KNAVES (knight_and_knaves.ipynb) ---------- */
+const NM="ABCDE",nm=v=>v?"Knight":"Knave";
+const ST={knight:[s=>`${NM[s.x]} is a Knight`,(s,a)=>a[s.x]],knave:[s=>`${NM[s.x]} is a Knave`,(s,a)=>!a[s.x]],
+ same:[s=>`${NM[s.x]} and ${NM[s.y]} are the same type`,(s,a)=>a[s.x]==a[s.y]],diff:[s=>`${NM[s.x]} and ${NM[s.y]} are different types`,(s,a)=>a[s.x]!==a[s.y]],
+ both:[s=>`${NM[s.x]} and ${NM[s.y]} are both Knights`,(s,a)=>a[s.x]&&a[s.y]],anyv:[s=>`At least one of ${NM[s.x]} and ${NM[s.y]} is a Knave`,(s,a)=>!a[s.x]||!a[s.y]]};
+const sv=(s,a)=>!!ST[s.k][1](s,a),stx=s=>ST[s.k][0](s);
+const allAsg=n=>Array.from({length:1<<n},(_,m)=>Array.from({length:n},(_,i)=>!!(m>>i&1)));
+let KP,kg,kseen;
+const kOk=(P,a)=>P.every((s,i)=>a[i]===sv(s,a));
+function kGen(L){if(L==1)return[{k:"knave",x:1},{k:"diff",x:0,y:1}];
+ const n=L<=3?2:L<=9?3:L<=15?4:5,kinds=L<4?["knight","knave","same","diff"]:["knight","knave","same","diff","both","anyv"],t0=now();let last=null;
+ for(let t=0;t<4000;t++){const P=[];for(let i=0;i<n;i++){const k=kinds[Math.random()*kinds.length|0],two=k!="knight"&&k!="knave";let x,y;
+   do{x=Math.random()*n|0}while(!two&&L<10&&x==i&&n>1);
+   do{y=Math.random()*n|0}while(two&&y==x);P.push({k,x,y})}
+  const c=allAsg(n).filter(a=>kOk(P,a)).length;if(c==1)return P;if(c>0)last=P;if(now()-t0>400)break}
+ return last||[{k:"knave",x:1},{k:"diff",x:0,y:1}]}
+function kWhy(i,a){const s=KP[i],t=sv(s,a);if(a[i]===t)return null;
+ return a[i]?`${NM[i]} is a Knight, so ${NM[i]} must tell the truth, but “${stx(s)}” is <b>false</b> in this case.`:`${NM[i]} is a Knave, so ${NM[i]} must lie, but “${stx(s)}” is <b>true</b> in this case.`}
+function kNew(){KP=kGen(LV.k);kg=KP.map(()=>null);kseen=new Set;sync("k");
+ $("kst").textContent=lname(LV.k)+" · "+KP.length+" people";
+ $("kt").innerHTML="Knights always tell the truth; Knaves always lie.<br>"+KP.map((s,i)=>`<b>${NM[i]} says:</b> “${stx(s)}.”`).join("<br>");
+ kDraw();say("h2","Decide what each person is, then press check. Wrong answers show who contradicts themselves.")}
+function kDraw(bad=[]){$("kw").innerHTML="";KP.forEach((_,i)=>{const d=document.createElement("div");d.className="who"+(bad[i]?" x":"");d.innerHTML=`<span>${NM[i]}</span>`;[true,false].forEach(v=>{const b=document.createElement("button");b.textContent=(v?"⚔️ ":"🃏 ")+nm(v);if(kg[i]===v)b.className="on";b.onclick=()=>{kg[i]=v;kDraw()};d.appendChild(b)});$("kw").appendChild(d)})}
+function kCheck(){if(kg.some(v=>v===null))return say("h2","Pick Knight or Knave for everyone first.");
+ const e=KP.map((_,i)=>kWhy(i,kg));kDraw(e.map(Boolean));
+ if(!e.some(Boolean)){showNext("k");return say("h2",`🎉 Correct! Every statement matches its speaker. `+nextMsg("k"),"ok")}
+ say("h2","❌ Contradiction:<br>"+e.filter(Boolean).join("<br>")+"<br>Change the red person and try again.","bad")}
+function kHint(){const rej=allAsg(KP.length).filter(a=>!kOk(KP,a)),left=rej.filter(a=>!kseen.has(a.join()));
+ if(!left.length)return say("h2","💡 Every wrong combination has been shown. Only the right one is left.","ok");
+ const a=shuf(left)[0];kseen.add(a.join());const i=KP.findIndex((s,j)=>a[j]!==sv(s,a));
+ say("h2",`💡 Model checking: <b>${a.map((v,j)=>NM[j]+" = "+nm(v)).join(", ")}</b> is <b>rejected</b>. ${kWhy(i,a)}<br><span class="sub">${kseen.size} of ${rej.length} wrong cases eliminated.</span>`)}
+
+/* ---------- KAKURO (kakura.ipynb) ---------- */
+let KK,kv,KI=[];
+function kkGroups(R,C,rs,cs){const g=[];for(let r=0;r<R;r++)g.push({n:`Row ${r+1}`,cells:[...Array(C).keys()].map(c=>r*C+c),s:rs[r]});for(let c=0;c<C;c++)g.push({n:`Column ${c+1}`,cells:[...Array(R).keys()].map(r=>r*C+c),s:cs[c]});return g}
+function kkOk(G,g){return G.every(q=>{let sum=0,m=0,seen=0;for(const i of q.cells){const v=g[i];if(v){if(seen>>v&1)return false;seen|=1<<v;sum+=v}else m++}return m?sum+m<=q.s&&sum+9*m>=q.s:sum==q.s})}
+function kkSolve(G,n,giv,lim,cap){const g=giv.slice(),out=[];let nodes=0,capped=false;
+ (function rec(){if(capped||out.length>=lim)return;if(++nodes>cap){capped=true;return}
+  let idx=-1,cs=null;for(let i=0;i<n;i++)if(!g[i]){const c=[];for(let d=1;d<10;d++){g[i]=d;if(kkOk(G,g))c.push(d);g[i]=0}if(!cs||c.length<cs.length){idx=i;cs=c;if(c.length<2)break}}
+  if(idx<0){out.push(g.slice());return}
+  for(const d of cs){g[idx]=d;rec();g[idx]=0}})();
+ return{sols:out,capped}}
+function latin(R,C){const g=Array(R*C).fill(0);(function f(i){if(i==R*C)return true;const r=i/C|0,c=i%C;
+ for(const d of shuf([1,2,3,4,5,6,7,8,9])){let bad=false;for(let k=0;k<c;k++)if(g[r*C+k]==d)bad=true;for(let k=0;k<r;k++)if(g[k*C+c]==d)bad=true;if(bad)continue;g[i]=d;if(f(i+1))return true}g[i]=0;return false})(0);return g}
+function kkGen(L){if(L==1){const G=kkGroups(2,2,[4,6],[5,5]);return{R:2,C:2,rs:[4,6],cs:[5,5],giv:[0,0,0,0],sols:kkSolve(G,4,[0,0,0,0],9,1e5).sols}}
+ const[R,C]=[[2,2],[2,3],[3,3],[3,4],[4,4]][Math.min(4,(L-1)/4|0)],n=R*C;let want=[3,2,1,0][(L-1)%4];
+ for(let t=0;t<30;t++){const sol=latin(R,C),rs=[],cs=[];for(let r=0;r<R;r++)rs.push(sol.slice(r*C,r*C+C).reduce((a,b)=>a+b));for(let c=0;c<C;c++)cs.push([...Array(R).keys()].reduce((a,r)=>a+sol[r*C+c],0));
+  const G=kkGroups(R,C,rs,cs),order=shuf([...Array(n).keys()]),giv=Array(n).fill(0);let k=0;
+  for(;k<want;k++)giv[order[k]]=sol[order[k]];
+  for(;;){const res=kkSolve(G,n,giv,2,20000);if(res.sols.length==1&&!res.capped)return{R,C,rs,cs,giv,sols:res.sols};if(k>=n)break;giv[order[k]]=sol[order[k]];k++}}
+ return kkGen(1)}
+function kkNew(){KK=kkGen(LV.r);const{R,C}=KK;KK.G=kkGroups(R,C,KK.rs,KK.cs);kv=KK.giv.slice();KI=[];sync("r");
+ $("rst").textContent=(LV.r==1?"Notebook puzzle · ":"")+lname(LV.r)+` · ${R}×${C} grid`+(KK.sols.length>1?` · ${KK.sols.length} solutions`:"");
+ const el=$("kk");el.innerHTML="";el.style.gridTemplateColumns=`repeat(${C},56px) 50px`;
+ const lab=t=>{const s=document.createElement("b");s.textContent=t;return s};
+ for(let r=0;r<R;r++){for(let c=0;c<C;c++){const i=r*C+c,e=document.createElement("input");e.maxLength=1;e.inputMode="numeric";
+   if(KK.giv[i]){e.value=KK.giv[i];e.readOnly=true;e.className="giv"}else e.oninput=()=>kkIn(i);KI[i]=e;el.appendChild(e)}el.appendChild(lab("→ "+KK.rs[r]))}
+ for(let c=0;c<C;c++)el.appendChild(lab("↓ "+KK.cs[c]));el.appendChild(lab(""));
+ say("h3","Fill every white cell so each row and column adds up to its clue. Digits can’t repeat inside a sum."+(KK.giv.some(Boolean)?" Grey cells are given.":""))}
+function kkIssues(v){const o=[];for(const q of KK.G){const vals=q.cells.map(i=>v[i]).filter(Boolean),m=q.cells.length-vals.length,sum=vals.reduce((a,b)=>a+b,0);if(!vals.length)continue;
+ if(new Set(vals).size<vals.length)o.push([q.cells,`${q.n}: digits can’t repeat inside a sum group.`]);
+ else if(m==0&&sum!=q.s)o.push([q.cells,`${q.n} must add up to ${q.s}, but ${vals.join(" + ")} = ${sum}.`]);
+ else if(m&&sum+m>q.s)o.push([q.cells,`${q.n} must add up to ${q.s}; ${vals.join(" + ")} is already too big (each empty cell needs at least 1).`]);
+ else if(m&&sum+9*m<q.s)o.push([q.cells,`${q.n} must add up to ${q.s}, but even with 9s in the empty cells it can’t get there.`])}return o}
+const kkMatch=v=>KK.sols.filter(s=>v.every((x,k)=>!x||s[k]==x));
+function kkIn(i){const e=KI[i];e.value=e.value.replace(/[^1-9]/g,"");kv[i]=+e.value;KI.forEach(x=>x.classList.remove("c-x","c-hl"));
+ const iss=kkIssues(kv),bad=new Set;iss.forEach(([cs])=>cs.forEach(c=>{if(!KK.giv[c])bad.add(c)}));let msg=iss.map(x=>x[1]).join("<br>");
+ if(!iss.length&&kv[i]&&!kkMatch(kv).length){bad.add(i);const cs=[...new Set(kkMatch(kv.map((x,k)=>k==i?0:x)).map(s=>s[i]))];
+  msg=cs.length?`${kv[i]} fits the sums so far but no valid completion uses it here. Possible digits for this cell: <b>${cs.join(", ")}</b>.`:"Your other digits can’t work together. Change one of them."}
+ bad.forEach(c=>KI[c].classList.add("c-x"));
+ if(bad.size)return say("h3","❌ "+msg,"bad");
+ if(kv.every(Boolean)){showNext("r");return say("h3","🎉 Solved! Every row and column matches. "+nextMsg("r"),"ok")}
+ say("h3",kv[i]?"✅ So far so good.":"","ok")}
+function kkHint(){if(KI.some(e=>e.classList.contains("c-x")))return say("h3","💡 Fix the red cell(s) first, then ask again.","bad");
+ let idx=-1,cs=null;for(let i=0;i<kv.length;i++)if(!kv[i]){const c=[...new Set(kkMatch(kv).map(s=>s[i]))];if(!cs||c.length<cs.length){idx=i;cs=c}}
+ if(idx<0)return say("h3","Grid is full.","ok");KI.forEach(e=>e.classList.remove("c-hl"));KI[idx].classList.add("c-hl");
+ say("h3",`💡 MRV: row ${(idx/KK.C|0)+1}, column ${idx%KK.C+1} has the fewest options: <b>${cs.join(", ")}</b>. `+(cs.length==1?"Only one digit works.":"Pick one and see whether the other cells still fit."))}
+
+mkSel("s",sNew);mkSel("m",mNew);mkSel("k",kNew);mkSel("r",kkNew);
+sNew();mNew();kNew();kkNew();
+</script>
+</body>
+</html>
